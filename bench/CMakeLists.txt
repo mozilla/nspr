@@ -49,7 +49,6 @@ foreach(lib nspr4 plc4 plds4)
   add_dependencies(nspr::${lib} nspr_build)
 endforeach()
 
-set(BENCHMARK_DOWNLOAD_DEPENDENCIES ON)
 set(BENCHMARK_ENABLE_TESTING OFF)
 FetchContent_Declare(
   google_benchmark
