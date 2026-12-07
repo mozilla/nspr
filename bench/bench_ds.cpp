@@ -33,15 +33,22 @@ NewStringTable()
                            PL_CompareValues, nullptr, nullptr);
 }
 
+/* Each key is its own value. The keys must outlive the table entries. */
+static void
+AddKeys(PLHashTable* table, const std::vector<std::string>& keys)
+{
+    for (const std::string& key : keys) {
+        PL_HashTableAdd(table, key.c_str(), (void*)key.c_str());
+    }
+}
+
 static void
 BM_PL_HashTableAdd(benchmark::State& state)
 {
     std::vector<std::string> keys = MakeKeys(state.range(0));
     for (auto _ : state) {
         PLHashTable* table = NewStringTable();
-        for (const std::string& key : keys) {
-            PL_HashTableAdd(table, key.c_str(), (void*)key.c_str());
-        }
+        AddKeys(table, keys);
         benchmark::DoNotOptimize(table);
         PL_HashTableDestroy(table);
     }
@@ -53,9 +60,7 @@ BM_PL_HashTableLookup(benchmark::State& state)
 {
     std::vector<std::string> keys = MakeKeys(state.range(0));
     PLHashTable* table = NewStringTable();
-    for (const std::string& key : keys) {
-        PL_HashTableAdd(table, key.c_str(), (void*)key.c_str());
-    }
+    AddKeys(table, keys);
     for (auto _ : state) {
         for (const std::string& key : keys) {
             benchmark::DoNotOptimize(PL_HashTableLookup(table, key.c_str()));
@@ -72,9 +77,7 @@ BM_PL_HashTableRemove(benchmark::State& state)
     for (auto _ : state) {
         state.PauseTiming();
         PLHashTable* table = NewStringTable();
-        for (const std::string& key : keys) {
-            PL_HashTableAdd(table, key.c_str(), (void*)key.c_str());
-        }
+        AddKeys(table, keys);
         state.ResumeTiming();
         for (const std::string& key : keys) {
             PL_HashTableRemove(table, key.c_str());
