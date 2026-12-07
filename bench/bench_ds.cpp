@@ -108,14 +108,23 @@ BM_PL_ArenaAllocate(benchmark::State& state)
 }
 BENCHMARK(BM_PL_ArenaAllocate)->Arg(1000);
 
+/* Deterministic binary input: 31 is odd, so every byte value appears once in
+ * each run of 256 bytes. */
+static std::string
+MakeBinaryData(PRUint32 len)
+{
+    std::string data(len, '\0');
+    for (PRUint32 i = 0; i < len; i++) {
+        data[i] = static_cast<char>(i * 31 + 7);
+    }
+    return data;
+}
+
 static void
 BM_PL_Base64Encode(benchmark::State& state)
 {
     const PRUint32 len = state.range(0);
-    std::string src(len, '\0');
-    for (PRUint32 i = 0; i < len; i++) {
-        src[i] = static_cast<char>(i * 31 + 7);
-    }
+    const std::string src = MakeBinaryData(len);
     std::string dest(((len + 2) / 3) * 4, '\0');
     for (auto _ : state) {
         benchmark::DoNotOptimize(PL_Base64Encode(src.data(), len, &dest[0]));
@@ -129,10 +138,7 @@ static void
 BM_PL_Base64Decode(benchmark::State& state)
 {
     const PRUint32 len = state.range(0);
-    std::string raw(len, '\0');
-    for (PRUint32 i = 0; i < len; i++) {
-        raw[i] = static_cast<char>(i * 31 + 7);
-    }
+    const std::string raw = MakeBinaryData(len);
     char* encoded = PL_Base64Encode(raw.data(), len, nullptr);
     PRUint32 encoded_len = PL_strlen(encoded);
     std::string dest(len + 3, '\0');
