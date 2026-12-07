@@ -151,6 +151,10 @@ BM_PR_CreateJoinThread(benchmark::State& state)
         PRThread* t = PR_CreateThread(PR_USER_THREAD, ThreadNoop, nullptr,
                                       PR_PRIORITY_NORMAL, PR_GLOBAL_THREAD,
                                       PR_JOINABLE_THREAD, 0);
+        if (!t) {
+            state.SkipWithError("PR_CreateThread failed");
+            break;
+        }
         PR_JoinThread(t);
     }
 }
@@ -195,6 +199,12 @@ BM_PR_CondVarPingPong(benchmark::State& state)
     PRThread* t = PR_CreateThread(PR_USER_THREAD, PingPongPartner, &pp,
                                   PR_PRIORITY_NORMAL, PR_GLOBAL_THREAD,
                                   PR_JOINABLE_THREAD, 0);
+    if (!t) {
+        state.SkipWithError("PR_CreateThread failed");
+        PR_DestroyCondVar(pp.cv);
+        PR_DestroyLock(pp.lock);
+        return;
+    }
     for (auto _ : state) {
         PR_Lock(pp.lock);
         pp.turn = 1;
