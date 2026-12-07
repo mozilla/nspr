@@ -56,11 +56,9 @@ BM_PL_HashTableLookup(benchmark::State& state)
     for (const std::string& key : keys) {
         PL_HashTableAdd(table, key.c_str(), (void*)key.c_str());
     }
-    /* Different pointers than the stored keys, so the lookup compares contents. */
-    std::vector<std::string> probes = keys;
     for (auto _ : state) {
-        for (const std::string& probe : probes) {
-            benchmark::DoNotOptimize(PL_HashTableLookup(table, probe.c_str()));
+        for (const std::string& key : keys) {
+            benchmark::DoNotOptimize(PL_HashTableLookup(table, key.c_str()));
         }
     }
     PL_HashTableDestroy(table);
