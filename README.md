@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/mozilla/nspr/actions/workflows/ci.yml/badge.svg)](https://github.com/mozilla/nspr/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/mozilla/nspr/branch/main/graph/badge.svg)](https://codecov.io/gh/mozilla/nspr)
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/mozilla/nspr?utm_source=badge)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://www.mozilla.org/en-US/MPL/2.0/)
 
 > [!WARNING]
@@ -60,6 +61,17 @@ make
 ```sh
 make -C target/pr/tests
 cd target/pr/tests && ./runtests.sh
+```
+
+## Benchmarks
+
+Benchmarks of the most used APIs are in [`bench/`](bench/README.md) and
+run on [CodSpeed](https://app.codspeed.io/mozilla/nspr) for every pull
+request:
+
+```sh
+cmake -S bench -B bench/build && cmake --build bench/build -j
+bench/build/nspr_bench
 ```
 
 ## Related projects
